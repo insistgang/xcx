@@ -14,11 +14,32 @@
       "schema": {
         "_id": "string",
         "_openid": "string",
+        "openid": "string",
         "nickname": "string",
         "avatar": "string",
-        "settings": "object",
+        "vipLevel": "number",
+        "vipExpire": "date|null",
+        "studyDays": "number",
+        "totalScore": "number",
         "createdAt": "date",
         "updatedAt": "date"
+      }
+    },
+    {
+      "name": "admins",
+      "description": "管理员身份记录，由云函数服务端维护",
+      "permissions": {
+        "read": false,
+        "write": false
+      },
+      "indexes": [
+        { "name": "_openid", "fields": { "_openid": 1 }, "unique": true }
+      ],
+      "schema": {
+        "_id": "string",
+        "_openid": "string",
+        "role": "string",
+        "createdAt": "date"
       }
     },
     {

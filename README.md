@@ -29,17 +29,22 @@ xcx/
 │   │   ├── login/               # 登录注册
 │   │   ├── home/                # 首页仪表板
 │   │   ├── vocabulary/          # 词汇学习
-│   │   ├── literature/          # 古诗词
 │   │   ├── idiom/               # 成语熟语
 │   │   ├── pinyin/              # 拼音学习
 │   │   ├── correction/          # 病句修改
 │   │   ├── exercise/            # 练习中心
 │   │   ├── exercise-detail/     # 练习详情
 │   │   ├── mock-exam/           # 模拟考试
+│   │   ├── exam-result/         # 考试结果
 │   │   ├── chat/                # AI 聊天
 │   │   ├── study-record/        # 学习记录
 │   │   ├── study-report/        # 学习报告
 │   │   ├── study-analysis/      # 学习分析
+│   │   ├── wrong-practice/      # 错题练习
+│   │   ├── favorite-practice/   # 收藏练习
+│   │   ├── admin/               # 管理端（含 user-detail）
+│   │   ├── admin-import/        # 题库导入
+│   │   └── admin-manage/        # 管理员维护
 │   │   └── profile/             # 个人中心
 │   ├── services/                # 服务层
 │   │   ├── request.js           # 请求封装
@@ -62,7 +67,9 @@ xcx/
 │   ├── question/                # 题目管理
 │   ├── study/                   # 学习记录
 │   ├── chat/                    # AI 聊天
-│   └── vocabulary/              # 词汇服务
+│   ├── vocabulary/              # 词汇服务
+│   ├── import-data/             # 题库数据导入
+│   └── admin-manage/            # 管理员维护
 │
 ├── cloudbase/                   # 云数据库设计
 │   └── database.schema.json     # 数据库结构
@@ -97,7 +104,7 @@ npm run dev:weapp
 2. 导入项目，选择 `xcx` 目录
 3. 开通云开发服务
 4. 上传云函数并配置环境
-5. 配置 DeepSeek API Key（在 `cloudfunctions/chat/index.js` 中）
+5. 在微信开发者工具中为 `chat` 云函数配置 `DEEPSEEK_API_KEY` 环境变量，并重新上传部署该云函数；不要把密钥写入源码
 
 ## 云数据库配置
 
@@ -106,7 +113,8 @@ npm run dev:weapp
 | 集合名 | 说明 | 权限 |
 |--------|------|------|
 | users | 用户信息 | 仅创建者可读写 |
-| questions | 题目库 | 所有人可读 |
+| admins | 管理员身份记录 | 仅云函数服务端访问 |
+| questions_bank | 题目库 | 所有人可读 |
 | study_records | 学习记录 | 仅创建者可读写 |
 | chat_history | 聊天历史 | 仅创建者可读写 |
 | answer_history | 答题历史 | 仅创建者可读写 |
@@ -123,8 +131,12 @@ npm run dev:weapp
 - **user**：用户信息管理
 - **question**：题目管理和答题
 - **study**：学习记录和分析
-- **chat**：AI 聊天（需配置 DeepSeek API Key）
+- **chat**：AI 聊天（需在云函数运行环境配置 `DEEPSEEK_API_KEY`）
 - **vocabulary**：词汇和成语查询
+- **import-data**：导入题库和学习内容
+- **admin-manage**：添加、移除和列出管理员
+
+首次启用管理端前，先在云开发控制台的 `admins` 集合中创建首个管理员记录：`_openid` 填该管理员的 OpenID、`role` 填 `admin`。之后可由管理员通过 `admin-manage` 云函数维护管理员名单。管理端页面使用 `question` 云函数提供的管理操作。
 
 ## 主要功能
 
@@ -133,7 +145,7 @@ npm run dev:weapp
 | 模块 | 功能 |
 |------|------|
 | 词汇学习 | 词语查询、拼音、释义、例句、近反义词 |
-| 古诗词 | 诗词列表、详情展示、背诵练习 |
+| 古诗词 | 通过练习和模拟考试中的古诗词题型学习；当前没有单独的 `pages/literature` 页面 |
 | 成语熟语 | 成语查询、释义、例句 |
 | 拼音学习 | 声母韵母、声调练习 |
 | 病句修改 | 病句识别、修改建议 |
@@ -160,7 +172,7 @@ npm run dev:weapp
 ## 注意事项
 
 1. **云开发环境**：需要在微信开发者工具中开通云开发
-2. **API 密钥**：DeepSeek API Key 需要在云函数中配置
+2. **API 密钥**：DeepSeek API Key 通过微信开发者工具的云函数环境变量配置，不要提交到源码或版本库
 3. **域名白名单**：如需外部 API，需在微信小程序后台配置服务器域名
 4. **图片资源**：TabBar 图标需自行准备，或使用文字版 TabBar
 

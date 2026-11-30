@@ -16,7 +16,6 @@ const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY
 
 console.log('=== 云函数初始化 ===')
 console.log('API Key 存在:', !!DEEPSEEK_API_KEY)
-console.log('API Key 长度:', DEEPSEEK_API_KEY ? DEEPSEEK_API_KEY.length : 0)
 
 // 本地知识库 - 常见问题快速回答
 const KNOWLEDGE_BASE = {
@@ -146,7 +145,7 @@ exports.main = async (event, context) => {
 
   // 如果请求中包含 _openid 字段，必须与 realOpenid 完全一致，否则拒绝
   if (typeof _openid !== 'undefined' && _openid !== realOpenid) {
-    console.log('⚠️ openid 校验失败:', { client: _openid, server: realOpenid })
+    console.log('⚠️ openid 校验失败')
     return { success: false, message: '身份验证失败' }
   }
 
@@ -188,9 +187,6 @@ function checkKnowledgeBase(message) {
  */
 async function sendMessage(openid, message, conversationId = null) {
   console.log('=== sendMessage 被调用 ===')
-  console.log('OpenID:', openid)
-  console.log('Message:', message)
-  console.log('ConversationID:', conversationId)
 
   try {
     // 先检查本地知识库
@@ -219,7 +215,7 @@ async function sendMessage(openid, message, conversationId = null) {
       return {
         success: true,
         data: {
-          messageId: assistantMsgRes._id,
+          messageId: aiMsgRes._id,
           reply: localAnswer,
           conversationId
         }
@@ -229,8 +225,6 @@ async function sendMessage(openid, message, conversationId = null) {
     // 检查是否配置了API Key
     console.log('===== 检查 API Key =====')
     console.log('DEEPSEEK_API_KEY 存在:', !!DEEPSEEK_API_KEY)
-    console.log('DEEPSEEK_API_KEY 长度:', DEEPSEEK_API_KEY?.length || 0)
-    console.log('DEEPSEEK_API_KEY 前10位:', DEEPSEEK_API_KEY ? DEEPSEEK_API_KEY.substring(0, 10) + '...' : 'N/A')
 
     if (!DEEPSEEK_API_KEY || DEEPSEEK_API_KEY === 'your-deepseek-api-key' || DEEPSEEK_API_KEY.length < 10) {
       console.log('❌ API Key 未配置或无效')
@@ -281,7 +275,6 @@ async function sendMessage(openid, message, conversationId = null) {
 
     console.log('===== 准备调用 DeepSeek API =====')
     console.log('API URL:', DEEPSEEK_API_URL)
-    console.log('API Key:', DEEPSEEK_API_KEY.substring(0, 10) + '...')
     console.log('消息数量:', messages.length)
     console.log('axios 库存在:', typeof axios !== 'undefined')
 
@@ -302,17 +295,14 @@ async function sendMessage(openid, message, conversationId = null) {
         timeout: 30000 // 30秒超时
       })
       console.log('✅ API 响应状态:', apiResponse.status)
-      console.log('✅ API 响应数据:', JSON.stringify(apiResponse.data).substring(0, 200) + '...')
     } catch (apiErr) {
       console.error('❌❌❌ DeepSeek API 调用失败 ❌❌❌')
       console.error('错误名称:', apiErr.name)
       console.error('错误信息:', apiErr.message)
       console.error('错误代码:', apiErr.code)
-      console.error('API错误详情:', JSON.stringify(apiErr.response?.data || apiErr.message))
       if (apiErr.response) {
         console.error('HTTP状态:', apiErr.response.status)
         console.error('HTTP状态文本:', apiErr.response.statusText)
-        console.error('响应头:', JSON.stringify(apiErr.response.headers))
       }
       if (apiErr.request) {
         console.error('请求信息:', '请求已发送但无响应（可能是网络问题或超时）')
@@ -350,7 +340,7 @@ async function sendMessage(openid, message, conversationId = null) {
     return {
       success: true,
       data: {
-        messageId: aiMsgRes._id,
+        messageId: assistantMsgRes._id,
         reply,
         conversationId
       }
