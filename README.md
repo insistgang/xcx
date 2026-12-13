@@ -13,7 +13,6 @@
 ## 技术栈
 
 - **前端框架**：Taro 3.x + React
-- **UI 组件**：Taro UI
 - **后端**：微信云开发（云函数 + 云数据库）
 - **AI 能力**：DeepSeek API
 
@@ -89,10 +88,18 @@ xcx/
 ### 1. 安装依赖
 
 ```bash
-npm install
+npm ci
 ```
 
-### 2. 开发模式
+安装使用已提交的 `package-lock.json`，不要在首次构建时更新依赖。
+
+### 2. 构建与开发
+
+```bash
+npm run verify
+```
+
+该命令编译微信小程序并检查全部页面入口、TabBar 图标和开发者工具的输出目录配置。产物位于 `dist/`，不提交到 Git。开发时运行：
 
 ```bash
 npm run dev:weapp
@@ -102,8 +109,8 @@ npm run dev:weapp
 
 1. 打开微信开发者工具
 2. 导入项目，选择 `xcx` 目录
-3. 开通云开发服务
-4. 上传云函数并配置环境
+3. 在项目详情中核对自己的 AppID（仓库的 `project.config.json` 保留原部署配置），开通云开发服务
+4. 右键逐个云函数，选择「上传并部署：云端安装依赖」，并确认与小程序使用同一云环境。`cloud.json` 记录的是原项目环境；复制部署时应先改为自己的环境，不能直接照用
 5. 在微信开发者工具中为 `chat` 云函数配置 `DEEPSEEK_API_KEY` 环境变量，并重新上传部署该云函数；不要把密钥写入源码
 
 ## 云数据库配置
@@ -174,7 +181,13 @@ npm run dev:weapp
 1. **云开发环境**：需要在微信开发者工具中开通云开发
 2. **API 密钥**：DeepSeek API Key 通过微信开发者工具的云函数环境变量配置，不要提交到源码或版本库
 3. **域名白名单**：如需外部 API，需在微信小程序后台配置服务器域名
-4. **图片资源**：TabBar 图标需自行准备，或使用文字版 TabBar
+4. **图片资源**：TabBar 图标已随源码放在 `src/images/tabbar/`；Taro 构建自动复制。需要重绘时可运行 `node scripts/generate-tabbar-icons.js`
+
+## 验证与维护
+
+2026-12-13 在 macOS、Node.js 26.13.1、npm 11.20.0、锁定的 Taro 3.6.38 环境下完成生产构建与产物检查。编译提示 Browserslist 数据过期；尚未更新依赖。该结果不代表微信真机、云函数部署、数据库权限或 AI 调用已经验证。上线前需在自己的微信开发者工具中逐项检查登录、练习、交卷、学习记录、AI 答疑和管理员权限。
+
+`project.private.config.json` 与 `.claude/settings.local.json` 属于本机配置，保留在本地并忽略；`.swc/` 是可再生编译缓存。`docs/` 是独立静态网页版本，题库 JSON、`k12_md/`、历史报告与原始资料保留，不作为构建垃圾删除。历史报告只代表当时验证结果。数据导入步骤见 [DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)。
 
 ## 许可证
 

@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build:weapp": "taro build --type weapp",
-    "dev:weapp": "npm run build:weapp -- --watch"
+    "dev:weapp": "npm run build:weapp -- --watch",
+    "check:build": "node scripts/check-build.js",
+    "verify": "npm run build:weapp && npm run check:build"
   },
   "dependencies": {
     "@tarojs/components": "^3.6.24",
